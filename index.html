@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intranet Culture + SP, version publique</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+/* Charte Culture+Sport. Layout idea: night band on top (logo, tabs, poster title),
+   paper below for reading, one rubric at a time, each sub-rubric is a white card with its state. */
+:root{
+  color-scheme:light;
+  --cyan:#00aeef; --jaune:#fbbd51; --vert:#6fbc85; --terracotta:#f28c5c; --rouge:#e2574c; --violet:#9b7fd4;
+  --nuit:#07090c; --affiche-fond:#0d1117; --panneau:#12161b; --panneau2:#171c22; --bord:#2b333c;
+  --texte:#eef2f4; --texte2:#c9d1d7;
+  --papier:#eef2f4; --carte:#ffffff; --encre:#12161b; --encre2:#46505a; --trait:#cfd6dc;
+  --cyan-texte:#0077a8; --terracotta-texte:#b5532b; --vert-texte:#1f6b45;
+  --affiche:"Anton", Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold", sans-serif;
+  --corps:Arial, Helvetica, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--papier);color:var(--encre);font-family:var(--corps);font-size:16px;line-height:1.45}
+img{max-width:100%}
+a{color:var(--cyan-texte);font-weight:bold}
+.nuit a{color:var(--texte)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.nuit :focus-visible{outline:2px solid #fff}
+h1,h2,h3,p{margin:0}
+
+/* Animations de la charte */
+.etoile{position:absolute;background:#fff;border-radius:50%;animation:scintille 4s ease-in-out infinite}
+@keyframes scintille{0%,100%{opacity:.14}50%{opacity:.6}}
+.faisceau{position:absolute;top:-30%;width:44%;height:160%;pointer-events:none;filter:blur(42px);opacity:.16;transform-origin:top center}
+.faisceau.g{left:-14%;background:linear-gradient(180deg,var(--cyan),transparent 62%);animation:balance1 17s ease-in-out infinite}
+.faisceau.d{right:-14%;background:linear-gradient(180deg,var(--terracotta),transparent 62%);animation:balance2 21s ease-in-out infinite}
+@keyframes balance1{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-6deg)}}
+@keyframes balance2{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}}
+.flotte{animation:flotte 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1.6deg)}}
+.paupiere{transform-box:fill-box;transform-origin:top;transform:scaleY(0);animation:cligne 6s infinite}
+@keyframes cligne{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Barre du haut */
+.nuit{position:relative;overflow:hidden;background:var(--nuit);color:var(--texte)}
+.barre{position:relative;z-index:2;border-bottom:1px solid var(--bord)}
+.barre-in{max-width:1100px;margin:0 auto;padding:12px 20px 0;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end}
+.logo{font-family:var(--affiche);font-size:26px;text-transform:uppercase;text-decoration:none;font-weight:normal;color:#fff;
+  text-shadow:2px 2px 0 var(--cyan),-2px -1px 0 var(--terracotta);padding-bottom:10px;line-height:1}
+.logo .plus,.titre-affiche .plus{color:var(--jaune);text-shadow:4px 4px 0 #000}
+.logo .plus{text-shadow:2px 2px 0 #000}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{text-decoration:none;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;
+  padding:10px 12px;color:var(--texte2);border-bottom:4px solid transparent}
+nav a:hover{color:#fff}
+nav a[aria-current="page"]{color:#fff;border-bottom-color:var(--jaune)}
+
+/* En-tête de vue : l'affiche scotchée */
+.tete{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:30px 28px 40px;display:flex;flex-direction:column;gap:26px}
+.banniere{display:block;width:100%;max-width:1180px;margin:0 auto}
+.affiche{position:relative;background:var(--affiche-fond);border:1px solid var(--bord);padding:26px 28px;
+  transform:rotate(-.8deg);box-shadow:0 22px 50px rgba(0,0,0,.6);display:flex;gap:20px;align-items:center;justify-content:space-between}
+.affiche::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1px);background-size:6px 6px}
+.affiche > *{position:relative}
+.scotch{position:absolute !important;width:96px;height:24px;background:rgba(255,255,255,.13);
+  border-left:1px dashed rgba(255,255,255,.14);border-right:1px dashed rgba(255,255,255,.14)}
+.scotch.hg{top:-12px;left:-20px;transform:rotate(-27deg)}
+.scotch.hd{top:-12px;right:-20px;transform:rotate(24deg)}
+.surtitre{font-size:12px;font-weight:bold;letter-spacing:3px;color:var(--jaune);text-transform:uppercase;margin-bottom:10px}
+.titre-affiche{font-family:var(--affiche);font-weight:normal;text-transform:uppercase;
+  font-size:clamp(40px,7vw,80px);line-height:.92;letter-spacing:-.5px;color:#fff;
+  text-shadow:4px 4px 0 var(--cyan),-4px -3px 0 var(--terracotta)}
+.intro{color:var(--texte2);max-width:60ch;margin-top:14px}
+.chouette{flex:none;width:96px;height:108px}
+.chouette svg{display:block;width:100%;height:100%}
+
+/* Corps papier */
+main{max-width:1100px;margin:0 auto;padding:34px 20px 60px;display:flex;flex-direction:column;gap:26px}
+.h2{font-family:var(--affiche);font-weight:normal;text-transform:uppercase;font-size:30px;line-height:1.05;
+  color:var(--encre);text-shadow:3px 3px 0 var(--cyan)}
+.cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.cle{background:var(--carte);border-top:6px solid var(--c);padding:16px 18px;box-shadow:0 10px 24px rgba(7,9,12,.08)}
+.cle b{display:block;font-family:var(--affiche);font-weight:normal;font-size:52px;line-height:1.05;text-transform:uppercase;text-shadow:3px 3px 0 var(--c)}
+.cle span{color:var(--encre2);font-size:14px}
+.c1{--c:var(--cyan)} .c2{--c:var(--jaune)} .c3{--c:var(--vert)} .c4{--c:var(--terracotta)} .c5{--c:var(--violet)}
+.etiquette{align-self:flex-start;background:var(--nuit);color:#fff;font-family:var(--affiche);text-transform:uppercase;
+  font-size:19px;line-height:1.25;padding:12px 18px;box-shadow:4px 4px 0 var(--jaune);transform:rotate(-1.2deg);max-width:100%}
+.note{background:var(--carte);border-left:4px solid var(--jaune);padding:12px 16px;max-width:75ch}
+.totaux{display:flex;flex-wrap:wrap;gap:10px}
+
+.etat{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;padding:4px 9px}
+.etat::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--p)}
+.etat.ok{--p:var(--vert);background:#e0f1e6;color:var(--vert-texte)}
+.etat.wip{--p:var(--jaune);background:#fdf0d3;color:#6b4a00}
+.etat.todo{--p:#8b96a0;background:#dfe5e9;color:var(--encre2)}
+
+.rubriques{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px}
+.rub{background:var(--carte);border-top:6px solid var(--c);padding:18px;box-shadow:0 10px 24px rgba(7,9,12,.08);
+  text-decoration:none;color:var(--encre);font-weight:normal;display:flex;flex-direction:column;gap:12px;transition:transform .2s}
+.rub:nth-child(odd){transform:rotate(-.7deg)} .rub:nth-child(even){transform:rotate(.6deg)}
+.rub:hover,.rub:focus-visible{transform:none}
+.rub h3{font-family:var(--affiche);font-weight:normal;text-transform:uppercase;font-size:26px;line-height:1.05;text-shadow:3px 3px 0 var(--c)}
+.rub ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.rub li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.jauge{display:flex;gap:3px}
+.jauge i{flex:1;height:8px;background:var(--trait)}
+.jauge i.ok{background:var(--vert)} .jauge i.wip{background:var(--jaune)}
+.compte{font-size:13px;color:var(--encre2)}
+
+/* Sous-rubriques */
+.bloc{background:var(--carte);border-top:6px solid var(--c,var(--cyan));padding:20px 22px 22px;box-shadow:0 10px 24px rgba(7,9,12,.08);
+  display:flex;flex-direction:column;gap:14px;min-width:0}
+main > .vue-corps > .bloc:nth-of-type(4n+1){--c:var(--cyan)}
+main > .vue-corps > .bloc:nth-of-type(4n+2){--c:var(--jaune)}
+main > .vue-corps > .bloc:nth-of-type(4n+3){--c:var(--vert)}
+main > .vue-corps > .bloc:nth-of-type(4n+4){--c:var(--terracotta)}
+.vue-corps{display:flex;flex-direction:column;gap:26px}
+.bloc-tete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.bloc-tete h2{font-family:var(--affiche);font-weight:normal;text-transform:uppercase;font-size:28px;line-height:1.05;text-shadow:3px 3px 0 var(--c,var(--cyan))}
+.qui{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--encre2)}
+.bloc h3{font-size:15px;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.bloc p,.bloc li{max-width:72ch}
+.bloc ul,.bloc ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+dl{margin:0;display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 18px}
+dt{font-weight:bold;color:var(--encre2);font-size:14px}
+dd{margin:0}
+@media (max-width:520px){dl{grid-template-columns:1fr;gap:0} dd{margin-bottom:8px}}
+.vide{border:1px dashed #9aa5ae;padding:10px 14px;color:var(--encre2);font-size:14px;max-width:75ch}
+.hl{background:linear-gradient(transparent 55%,rgba(251,189,81,.55) 55%)}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;background:var(--carte)}
+th{background:var(--nuit);color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:1.5px;text-align:left;padding:9px 12px}
+td{padding:9px 12px;border-bottom:1px solid var(--trait);vertical-align:top;font-size:15px}
+.btn{display:inline-block;background:var(--cyan);color:#00181f;font-family:var(--corps);font-weight:bold;font-size:14px;
+  padding:9px 14px;border:0;text-decoration:none;cursor:pointer}
+.btn:hover{background:#3ac4f7}
+.btn.j{background:var(--jaune);color:#1d1400} .btn.j:hover{background:#ffd07a}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+details{border:1px solid var(--trait);background:var(--papier)}
+summary{cursor:pointer;font-weight:bold;padding:10px 14px}
+.modele{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.modele pre{margin:0;white-space:pre-wrap;font-family:var(--corps);font-size:15px;line-height:1.45;background:var(--carte);
+  border-left:4px solid var(--c,var(--cyan));padding:12px 14px;width:100%;max-width:75ch}
+.liste-m{display:flex;flex-direction:column;gap:8px}
+.equipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
+.membre{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.membre .chouette{width:72px;height:81px}
+.membre b{font-family:var(--affiche);font-weight:normal;text-transform:uppercase;font-size:20px;line-height:1.1}
+.membre span{font-size:13px;color:var(--encre2)}
+.chef{align-self:flex-start;background:var(--nuit);color:#fff;padding:14px 18px;display:flex;gap:14px;align-items:center;box-shadow:4px 4px 0 var(--cyan);flex-wrap:wrap}
+.chef .chouette{width:64px;height:72px}
+.chef b{font-family:var(--affiche);font-weight:normal;text-transform:uppercase;font-size:24px;display:block;line-height:1.1}
+.chef span{font-size:13px;color:var(--texte2)}
+.palette{display:flex;flex-wrap:wrap;gap:10px}
+.palette span{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--papier);padding:6px 10px 6px 6px}
+.palette i{width:22px;height:22px;border-radius:50%;background:var(--p)}
+footer{font-size:13px;color:var(--encre2)}
+
+/* Une vue à la fois quand le script tourne */
+.js .vue{display:none}
+.js .vue.active{display:block}
+@media (max-width:640px){
+  .tete{padding:24px 20px 32px}
+  .affiche{padding:20px}
+  .affiche .chouette{display:none}
+  .cle b{font-size:40px}
+}
+</style>
+</head>
+<body>
+
+<div class="nuit barre">
+  <div class="barre-in">
+    <a class="logo" href="#accueil">Culture<span class="plus">+</span>SP</a>
+    <nav id="nav" aria-label="Rubriques">
+      <a href="#accueil">Accueil</a>
+      <a href="#infos-pratiques">1. Infos pratiques</a>
+      <a href="#qui-nous-sommes">2. Qui nous sommes ?</a>
+      <a href="#nos-projets">3. Nos projets</a>
+      <a href="#nos-clients">4. Nos clients</a>
+      <a href="#nos-outils">5. Nos outils</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ ACCUEIL ============ -->
+<section class="vue" data-vue="accueil">
+  <header class="nuit ciel">
+    <div class="faisceau g"></div><div class="faisceau d"></div>
+    <div class="tete">
+      <img class="banniere" src="banniere-culture-sport.png" alt="Équipe Culture+SP" width="1200" height="200">
+      <div class="affiche"><span class="scotch hg"></span><span class="scotch hd"></span>
+        <div>
+          <p class="surtitre">Intranet de l'équipe · Version publique</p>
+          <h1 class="titre-affiche">Infos <span class="plus">+</span> outils <span class="plus">+</span> projets</h1>
+          <p class="intro">Tout ce qu'il te faut pour travailler dans l'équipe, au même endroit. Première version, le contenu arrive rubrique par rubrique.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="cles">
+      <div class="cle c1"><b>E05</b><span>Notre salle, bâtiment SPARK, Plan-les-Ouates</span></div>
+      <div class="cle c2"><b>Lun + mar</b><span>Nos jours de présence</span></div>
+      <div class="cle c3"><b>8h30 – 16h30</b><span>Nos horaires</span></div>
+    </div>
+    <p class="note"><strong>Version publique.</strong> Les contacts, les noms et les liens vers le Drive de l'équipe ne sont pas affichés ici. Ils sont dans la version interne.</p>
+    <h2 class="h2">Les 5 rubriques</h2>
+    <div class="totaux" id="totaux"></div>
+    <div class="rubriques" id="rubriques"></div>
+    <footer>États repris du document de l'équipe « Les rubriques de l'intranet, statut de chaque rubrique ». Contenus repris des fichiers de l'équipe, le 24.11.2026. Version publique, sans contacts ni liens internes.</footer>
+  </main>
+</section>
+
+<!-- ============ 1. INFOS PRATIQUES ============ -->
+<section class="vue" data-vue="infos-pratiques" data-titre="Infos pratiques">
+  <header class="nuit ciel">
+    <div class="faisceau g"></div><div class="faisceau d"></div>
+    <div class="tete">
+      <div class="affiche"><span class="scotch hg"></span><span class="scotch hd"></span>
+        <div>
+          <p class="surtitre">Rubrique 1</p>
+          <h1 class="titre-affiche">Infos pratiques</h1>
+          <p class="intro">Où nous trouver, quoi faire en cas d'absence, comment réserver une salle ou imprimer.</p>
+        </div>
+        <div class="chouette" data-owl="#00aeef" data-acc="casquette"></div>
+      </div>
+    </div>
+  </header>
+  <main><div class="vue-corps">
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Coordonnées de l'équipe</h2><div class="qui"><span class="etat ok">Prêt</span></div></div>
+      <dl>
+        <dt>Nom de l'équipe</dt><dd>Culture + SP</dd>
+        <dt>Lieu</dt><dd>SPARK, Chemin du Champ-des-Filles 4/5, 1228 Plan-les-Ouates</dd>
+        <dt>Salle</dt><dd>E05</dd>
+        <dt>Jours de présence</dt><dd>Lundi et mardi</dd>
+        <dt>Horaires</dt><dd>8h30 à 16h30</dd>
+      </dl>
+      <p class="vide">À vérifier. Le numéro de rue est écrit « 4/5 » ici et « 4/6 » dans la signature électronique.</p>
+    </article>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Organisation pratique</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <h3>Que faire en cas d'absence</h3>
+      <ol>
+        <li>Annoncer <span class="hl">avant 8h15</span> (matin) ou <span class="hl">avant 13h15</span> (après-midi) par téléphone, puis choisir son site dans le message vocal.</li>
+        <li>Informer sa formatrice ou son formateur par e-mail.</li>
+        <li>Envoyer un justificatif (format lettre commerciale) à l'adresse prévue pour les absences, avec copie à la formatrice ou au formateur.</li>
+      </ol>
+      <h3>Vacances et périodes de fermeture</h3>
+      <p>Mêmes dates que les vacances scolaires genevoises. <a href="https://www.ge.ch/document/39850/telecharger">Calendrier officiel des vacances scolaires</a></p>
+      <div class="table"><table>
+        <thead><tr><th>Année scolaire 2026-2027</th><th>Dates</th></tr></thead>
+        <tbody>
+          <tr><td>Jeûne genevois</td><td>jeudi 10 septembre 2026</td></tr>
+          <tr><td>Vacances d'automne</td><td>du lundi 19 au vendredi 23 octobre 2026</td></tr>
+          <tr><td>Noël et Nouvel An</td><td>du jeudi 24 décembre 2026 au vendredi 8 janvier 2027</td></tr>
+          <tr><td>Vacances de février</td><td>du lundi 15 au vendredi 19 février 2027</td></tr>
+          <tr><td>Vacances de Pâques</td><td>du vendredi 26 mars au vendredi 9 avril 2027</td></tr>
+          <tr><td>Pont de l'Ascension</td><td>jeudi 6 et vendredi 7 mai 2027</td></tr>
+          <tr><td>Pentecôte</td><td>lundi 17 mai 2027</td></tr>
+          <tr><td>Vacances d'été</td><td>dès le lundi 5 juillet 2027</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Tenue vestimentaire</h3>
+      <ul>
+        <li>Tenue professionnelle soignée, adaptée au secteur commercial et administratif.</li>
+        <li>Dress code détaillé dans le document (vestes, pulls, chemises, pantalons, jupes/robes, chaussures classiques).</li>
+      </ul>
+      <h3>Réservation de salle</h3>
+      <ol>
+        <li>Se rendre à la réception pour demander le numéro de la salle souhaitée.</li>
+        <li>Remplir le formulaire de réservation (nom de l'équipe, numéro, e-mail, etc.).</li>
+        <li>Faire signer le formulaire par le formateur ou la formatrice.</li>
+      </ol>
+      <h3>Imprimante</h3>
+      <ul>
+        <li>Utiliser l'imprimante de l'équipe.</li>
+        <li>Impression en noir et blanc autorisée sans demande.</li>
+        <li>Pour l'impression en couleur, demander d'abord au formateur ou à la formatrice.</li>
+      </ul>
+      <h3>Dispositions internes</h3>
+      <p>Le document « Dispositions internes à l'attention des apprenties et apprentis à l'Espace Entreprise, année scolaire 2025-2026 » (23 pages) est dans le Drive, dossier INFOS PRATIQUES.</p>
+      <p class="vide">Reste à clarifier, le point « Disponibilités internes ».</p>
+    </article>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Planning et contacts</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <ul>
+        <li>Procédure pour contacter les autres équipes</li>
+        <li>Calendrier / planning (pas pour le moment)</li>
+        <li>Disponibilités et horaires des autres équipes (pas pour le moment)</li>
+      </ul>
+      <p class="vide">La procédure pour contacter les autres équipes n'est pas encore écrite. Piste notée, voir avec la réception.</p>
+    </article>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Informations utiles</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <h3>Glossaire</h3>
+      <div class="table"><table>
+        <thead><tr><th>Sigle</th><th>Signification</th><th>En savoir plus</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GCN</strong></td><td>Grand Conseil de la Nuit</td><td><a href="https://grandconseildelanuit.ch/">grandconseildelanuit.ch</a></td></tr>
+          <tr><td><strong>PAV</strong></td><td>Praille Acacias Vernets</td><td><a href="https://www.ge.ch/dossier/praille-acacias-vernets-pav">Dossier PAV sur ge.ch</a></td></tr>
+          <tr><td><strong>PCTN</strong></td><td>Police du commerce et de lutte contre le travail au noir</td><td><a href="https://www.ge.ch/organisation/ocirt-direction-police-du-commerce-lutte-contre-travail-au-noir-pctn">Page PCTN sur ge.ch</a></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Réseaux sociaux</h3>
+      <p>Facebook, Instagram, TikTok, LivEE.</p>
+      <p class="vide">Les liens vers les comptes ne sont pas encore indiqués.</p>
+    </article>
+
+  </div></main>
+</section>
+
+<!-- ============ 2. QUI NOUS SOMMES ============ -->
+<section class="vue" data-vue="qui-nous-sommes" data-titre="Qui nous sommes ?">
+  <header class="nuit ciel">
+    <div class="faisceau g"></div><div class="faisceau d"></div>
+    <div class="tete">
+      <div class="affiche"><span class="scotch hg"></span><span class="scotch hd"></span>
+        <div>
+          <p class="surtitre">Rubrique 2</p>
+          <h1 class="titre-affiche">Qui nous sommes ?</h1>
+          <p class="intro">L'identité de l'équipe, sa mission, son organisation et la façon de la présenter.</p>
+        </div>
+        <div class="chouette" data-owl="#fbbd51" data-acc="fete"></div>
+      </div>
+    </div>
+  </header>
+  <main><div class="vue-corps">
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Identité</h2><div class="qui"><span class="etat ok">Prêt</span></div></div>
+      <dl>
+        <dt>Nom de l'équipe</dt><dd>Culture+Sport-1s</dd>
+        <dt>Pourquoi ce nom</dt><dd>Nous avons choisi ce nom car nous travaillons sur ce qui touche la culture, plus précisément la culture du monde de la nuit, et une autre partie du groupe travaille sur le sport, comme le football.</dd>
+        <dt>Présentation</dt><dd>Culture+Sport est une équipe qui collabore avec différents partenaires dans les domaines du sport et de la culture. Nous créons des liens avec ces entreprises afin de faire découvrir aux collaborateurs de nouvelles activités, offres et expériences.</dd>
+      </dl>
+      <p class="etiquette c1">On connecte l'entreprise au monde du sport et de la culture.</p>
+      <h3>Historique</h3>
+      <ul>
+        <li>Création de l'équipe en août 2026</li>
+        <li>Premier partenaire, le Grand Conseil de la Nuit</li>
+        <li>Premières collaborations, CS Italien et Handisport</li>
+      </ul>
+      <p class="vide">Slogan pas encore choisi. L'équipe doit se mettre d'accord avant d'en afficher un. La ligne « Aujourd'hui » de l'historique reste à compléter.</p>
+    </article>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Mission et objectifs</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <ul>
+        <li>Missions de l'équipe</li>
+        <li>Objectifs de l'équipe</li>
+        <li>Valeurs</li>
+        <li>Publics cibles / personnes avec lesquelles l'équipe travaille</li>
+      </ul>
+      <p class="vide">Un brouillon existe pour les missions et les objectifs, mais il doit être confirmé avec le formateur avant d'être affiché ici. Les valeurs et les publics cibles ne sont pas encore rédigés.</p>
+    </article>
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Organisation</h2><div class="qui"><span class="etat ok">Prêt</span></div></div>
+      <h3>Formateur et responsable de l'équipe</h3>
+      <div class="chef">
+        <div class="chouette" data-owl="#7d8a96" data-acc="soleil"></div>
+        <div><b>Le formateur de l'équipe</b><span>Contact dans la version interne</span></div>
+      </div>
+      <h3>Membres de l'équipe</h3>
+      <div class="equipe">
+        <div class="membre"><div class="chouette" data-owl="#00aeef"></div><span>Apprenti</span></div>
+        <div class="membre"><div class="chouette" data-owl="#fbbd51"></div><span>Apprenti</span></div>
+        <div class="membre"><div class="chouette" data-owl="#6fbc85"></div><span>Apprenti</span></div>
+        <div class="membre"><div class="chouette" data-owl="#f28c5c"></div><span>Apprenti</span></div>
+        <div class="membre"><div class="chouette" data-owl="#8fd9f5"></div><span>Apprenti</span></div>
+        <div class="membre"><div class="chouette" data-owl="#9b7fd4"></div><span>Apprentie</span></div>
+        <div class="membre"><div class="chouette" data-owl="#f29bb8"></div><span>Apprentie</span></div>
+        <div class="membre"><div class="chouette" data-owl="#5fd1b8"></div><span>Apprentie</span></div>
+        <div class="membre"><div class="chouette" data-owl="#e9dcc0"></div><span>Apprentie</span></div>
+        <div class="membre"><div class="chouette" data-owl="#4a5fb3"></div><span>Apprentie</span></div>
+      </div>
+      <p>L'organigramme (PDF et version PowerPoint modifiable) est dans le Drive de l'équipe, dossier PROJET INTRANET, « Qui nous sommes ».</p>
+      <h3>Fonctionnement de l'équipe</h3>
+      <p>Notre formateur nous attribue différentes tâches en fonction des besoins de l'équipe. Nous nous répartissons ensuite le travail entre nous.</p>
+      <p>Lorsqu'il s'agit d'un travail en groupe, nous discutons ensemble pour définir qui fait quoi et nous nous organisons en fonction des tâches à réaliser.</p>
+      <h3>Notre façon de travailler</h3>
+      <p>Pour le moment, l'équipe suit la charte de l'Espace Entreprise. <a href="https://ee.anticiper.ch/charte-graphique/">La charte graphique de l'Espace Entreprise</a></p>
+      <p>Règles et valeurs proposées, à confirmer : communication, collaboration, respect, autonomie.</p>
+      <h3>Transition entre les semestres</h3>
+      <p>Ce qu'il faut transmettre à la prochaine équipe.</p>
+      <ul>
+        <li>Ce qui a été appris</li>
+        <li>Comment les nouveaux membres ont été intégrés</li>
+        <li>Les mandats en cours et leur état d'avancement</li>
+        <li>Les documents et fichiers importants (liés au projet)</li>
+        <li>Les tâches qui doivent encore être réalisées</li>
+      </ul>
+    </article>
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Présentation externe</h2><div class="qui"><span class="etat ok">Prêt</span></div></div>
+      <h3>Présenter l'équipe à un client en 30 secondes</h3>
+      <div class="modele" style="padding:0">
+        <pre id="pitch">Nous sommes l'équipe CULTURE+SP. Nous travaillons avec des associations culturelles et sportives, en réalisant des mandats adaptés à leurs besoins. Notre objectif est de les accompagner dans leurs projets et de mettre nos compétences à leur service.</pre>
+        <button class="btn" type="button" data-copie="pitch">Copier le texte</button>
+      </div>
+    </article>
+
+  </div></main>
+</section>
+
+<!-- ============ 3. NOS PROJETS ============ -->
+<section class="vue" data-vue="nos-projets" data-titre="Nos projets">
+  <header class="nuit ciel">
+    <div class="faisceau g"></div><div class="faisceau d"></div>
+    <div class="tete">
+      <div class="affiche"><span class="scotch hg"></span><span class="scotch hd"></span>
+        <div>
+          <p class="surtitre">Rubrique 3</p>
+          <h1 class="titre-affiche">Nos projets</h1>
+          <p class="intro">Les mêmes informations reviennent pour chaque projet. Une fiche est saisie pour l'instant, celle de l'Intranet.</p>
+        </div>
+        <div class="chouette" data-owl="#6fbc85" data-acc="ecouteurs"></div>
+      </div>
+    </div>
+  </header>
+  <main><div class="vue-corps">
+    <p class="etiquette c3">Projet 1 · Intranet Culture + SP</p>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Présentation du projet</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <dl>
+        <dt>Nom du projet</dt><dd>Intranet Culture + SP</dd>
+        <dt>Client concerné</dt><dd>L'équipe Culture + SP de l'Espace Entreprise (client interne). Responsable de l'équipe, le formateur.</dd>
+        <dt>Mission / mandat</dt><dd>Créer un espace numérique interne qui centralise toutes les informations utiles à l'équipe, en cinq rubriques (Qui nous sommes ?, Infos pratiques, Nos outils, Nos clients, Nos projets). Chaque apprenti réalise une ou plusieurs sous-rubriques dans le cadre de son MT2. Le projet est coordonné pour que toutes les parties restent cohérentes.</dd>
+      </dl>
+      <h3>Objectifs</h3>
+      <ul>
+        <li>Regrouper au même endroit les informations et ressources que les membres de l'équipe cherchent aujourd'hui à plusieurs endroits (Drive, e-mails, collègues).</li>
+        <li>Faciliter l'intégration des futurs apprentis qui rejoindront Culture + SP, et la transition entre les semestres.</li>
+        <li>Garder une trace des clients, des projets et de l'expérience acquise par l'équipe.</li>
+        <li>Donner à chaque apprenti un projet concret pour son MT2, lié à un besoin réel de l'équipe.</li>
+      </ul>
+      <h3>Pourquoi ce projet existe</h3>
+      <p>Culture + SP est une nouvelle équipe, créée en 2026. Ses outils, documents, procédures, contacts et projets ne sont pas encore organisés. L'Intranet est né d'un brainstorming d'équipe le 22 septembre 2026, où chacun a dit ce qu'il voulait y trouver. Les propositions ont ensuite été triées en rubriques et sous-rubriques, puis validées par le formateur.</p>
+    </article>
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Suivi</h2><div class="qui"><span class="etat todo">À définir</span></div></div>
+      <ul>
+        <li>Statut (à faire, en cours, terminé)</li>
+        <li>Dates ou délais importants</li>
+        <li>Prochaines étapes</li>
+        <li>Responsable(s) du projet</li>
+      </ul>
+      <p class="vide">Contenu pas encore reçu. État à confirmer avec la responsable.</p>
+    </article>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Réalisation</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <h3>Étapes</h3>
+      <div class="table"><table>
+        <thead><tr><th>Quand</th><th>Quoi</th></tr></thead>
+        <tbody>
+          <tr><td>22.09.2026</td><td>Brainstorming en équipe pour définir ce que chacun veut trouver dans l'Intranet.</td></tr>
+          <tr><td>22.09.2026</td><td>Tri des propositions (doublons supprimés, idées regroupées), organisation en 5 rubriques et sous-rubriques, avec l'aide de l'IA. Validation par le formateur.</td></tr>
+          <tr><td>28-29.09.2026</td><td>Tour de l'équipe pour connaître le domaine MT2 de chacun, puis répartition des sous-rubriques selon les intérêts. Regroupement des petites tâches.</td></tr>
+          <tr><td>Octobre 2026 à mars 2027</td><td>Chaque apprenti réalise le contenu de ses sous-rubriques dans le cadre de son MT2, en coordination avec les autres pour garder la cohérence.</td></tr>
+          <tr><td>À définir</td><td>Création des pages de l'Intranet à partir des contenus réalisés.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Outils utilisés</h3>
+      <p>Google Drive (dossier « Culture+SP projet &gt; Base de donnée INTRANET &gt; PROJET INTRANET »), Google Docs / Word (document des rubriques), Gmail, assistants IA pour le tri et la rédaction (ChatGPT, Claude), Claude Code envisagé par le formateur pour créer les pages.</p>
+      <h3>Documents importants</h3>
+      <ul>
+        <li>« Les rubriques de l'intranet – Triée et finalisé » (structure et responsables, 22.09.2026)</li>
+        <li>Les fichiers de chaque sous-rubrique dans le Drive (par exemple « Nos_outils_Culture_SP.xlsx » pour Nos outils)</li>
+      </ul>
+      <p class="vide">Le lien vers le dossier du projet n'est pas encore indiqué dans la fiche.</p>
+    </article>
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Bilan</h2><div class="qui"><span class="etat todo">À définir</span></div></div>
+      <ul>
+        <li>Résultat du projet</li>
+        <li>Avis / feedback du client</li>
+        <li>Expérience acquise</li>
+        <li>Témoignage ou capsule vidéo</li>
+        <li>Ce qui a bien fonctionné</li>
+        <li>Ce qu'on ferait différemment la prochaine fois</li>
+      </ul>
+      <p class="vide">À remplir quand le projet sera terminé.</p>
+    </article>
+
+  </div></main>
+</section>
+
+<!-- ============ 4. NOS CLIENTS ============ -->
+<section class="vue" data-vue="nos-clients" data-titre="Nos clients">
+  <header class="nuit ciel">
+    <div class="faisceau g"></div><div class="faisceau d"></div>
+    <div class="tete">
+      <div class="affiche"><span class="scotch hg"></span><span class="scotch hd"></span>
+        <div>
+          <p class="surtitre">Rubrique 4</p>
+          <h1 class="titre-affiche">Nos clients</h1>
+          <p class="intro">Une fiche identique pour chaque client. Aucun fichier n'a encore été déposé pour cette rubrique.</p>
+        </div>
+        <div class="chouette" data-owl="#f28c5c" data-acc="bonnet"></div>
+      </div>
+    </div>
+  </header>
+  <main><div class="vue-corps">
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Présentation</h2><div class="qui"><span class="etat todo">À définir</span></div></div>
+      <ul><li>Nom du client</li><li>Type d'activité</li><li>Produits / services</li><li>Valeurs et objectifs</li><li>Public cible</li><li>Localisation</li></ul>
+      <p class="vide">Contenu pas encore reçu. État à confirmer avec la responsable.</p>
+    </article>
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Contacts</h2><div class="qui"><span class="etat ok">Prêt</span></div></div>
+      <ul><li>Personnes de contact</li><li>Fonction / rôle</li><li>Coordonnées professionnelles</li></ul>
+      <p class="vide">Noté comme prêt par l'équipe, mais le fichier n'est pas dans le dossier reçu. À ajouter.</p>
+    </article>
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Relation avec notre équipe</h2><div class="qui"><span>Sans responsable</span><span class="etat todo">À définir</span></div></div>
+      <ul><li>Pourquoi travaillons-nous avec ce client ?</li><li>Historique de la collaboration</li><li>Projets réalisés ou en cours</li><li>Lien vers la page du projet</li></ul>
+      <p class="vide">Pas encore commencé.</p>
+    </article>
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Informations importantes</h2><div class="qui"><span>Sans responsable</span><span class="etat todo">À définir</span></div></div>
+      <ul><li>Contraintes du client</li><li>Délais importants</li><li>Périodes de fermeture</li><li>Particularités / éléments à éviter</li><li>Informations publiques ou confidentielles</li></ul>
+      <p class="vide">Pas encore commencé.</p>
+    </article>
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Documents</h2><div class="qui"><span>Sans responsable</span><span class="etat todo">À définir</span></div></div>
+      <ul><li>Lien vers le dossier / Drive du client</li><li>Informations papier, seulement si elles ne sont pas disponibles en numérique</li></ul>
+      <p class="vide">Pas encore commencé.</p>
+    </article>
+
+  </div></main>
+</section>
+
+<!-- ============ 5. NOS OUTILS ============ -->
+<section class="vue" data-vue="nos-outils" data-titre="Nos outils">
+  <header class="nuit ciel">
+    <div class="faisceau g"></div><div class="faisceau d"></div>
+    <div class="tete">
+      <div class="affiche"><span class="scotch hg"></span><span class="scotch hd"></span>
+        <div>
+          <p class="surtitre">Rubrique 5</p>
+          <h1 class="titre-affiche">Nos outils</h1>
+          <p class="intro">La boîte à outils de l'équipe. Modèles, identité visuelle, outils numériques et procédures.</p>
+        </div>
+        <div class="chouette" data-owl="#9b7fd4" data-acc="soleil"></div>
+      </div>
+    </div>
+  </header>
+  <main><div class="vue-corps">
+    <p class="note"><strong>Version publique.</strong> Les contacts, les noms et les liens vers le Drive de l'équipe ne sont pas affichés ici. Ils sont dans la version interne.</p>
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Modèles</h2><div class="qui"><span>Documents prêts à réutiliser. Copie-les, ne modifie pas l'original.</span><span class="etat ok">Prêt</span></div></div>
+
+      <h3>Fiche de réception d'un mandat</h3>
+      <p>Pour noter les informations d'un nouveau mandat (contexte, délais, contacts). Trois versions dans le dossier.</p>
+      <ul>
+        <li><strong>Fiche de réception d'un mandat</strong>, avec demandeur, dates, degré d'urgence et clarification du mandat (contexte, mandat, objectif, attentes, outils et ressources)</li>
+        <li><strong>Fiche de mandat simple</strong>, avec ce que je dois faire, où j'en suis et un tableau de suivi</li>
+        <li><strong>Fiche de mandat complexe</strong>, avec clarification du mandat, journal de suivi, passation et clôture</li>
+      </ul>
+
+      <h3>Modèles d'e-mails</h3>
+      <div class="liste-m">
+        <details><summary>Demande d'information à un organisme externe (4 messages)</summary>
+          <div class="modele">
+            <pre id="m1a">Chère Madame, Cher Monsieur,
+
+Je m’appelle ______ actuellement Apprenti employé de commerce à l’Espace Entreprise, CFPCom (Espace Entreprise DIP– Créateur d'expériences).
+
+Je vous écris car, dans le cadre d’un travail dans mon équipe, je cherche à obtenir la liste des établissements qui ont l’autorisation d’exploiter un dancing et/ou un cabaret.
+
+Je vous remercie d’avance pour votre retour, et vous prie d’agréer, Chère Madame, Cher Monsieur, mes salutations distinguées.
+
+_______
+Apprenti employé de commerce
+Equipe Culture+Sport</pre>
+            <button class="btn" type="button" data-copie="m1a">Copier le message 1, première demande</button>
+            <pre id="m1b">Chère Madame, Cher Monsieur,
+
+Je vous remercie pour votre réponse.
+
+J’ai besoin de ces informations dans le cadre d’un travail d’analyse et de cartographie des établissements nocturnes proposant une activité culturelle ou de loisirs.
+
+Dans l’attente de votre réponse, je vous prie d’agréer, Chère Madame, Cher Monsieur, mes meilleures salutations.</pre>
+            <button class="btn" type="button" data-copie="m1b">Copier le message 2, expliquer le besoin</button>
+            <pre id="m1c">Chère Madame, Cher Monsieur,
+
+Je tiens à vous remercier chaleureusement pour votre réponse rapide et l’envoi de la liste des établissements.
+
+Toutefois, je me demande s’il n’y a pas une erreur. En effet, vous m’avez communiqué seulement la liste des établissements dont le nom commence par « Dancing ».
+
+Je pense qu’il y a plus d’établissements qui ont comme catégorie soit le Dancing, soit le Cabaret.
+
+Dans l’attente de votre retour, je vous prie d’agréer, Chère Madame, Cher Monsieur, mes meilleures salutations.</pre>
+            <button class="btn" type="button" data-copie="m1c">Copier le message 3, signaler une liste incomplète</button>
+            <pre id="m1d">Chère Madame, Cher Monsieur,
+
+Encore merci pour vos réponses rapides et l’envoi de la liste des établissements.
+
+Néanmoins, je suis surpris de voir que, par exemple, le Motel campo ou le Village du soir ne sont pas dans les catégories du Dancing et du Cabaret. En effet, ce sont de hauts lieux de la vie nocturne locale.
+
+Dès lors, pouvez-vous m’indiquer dans quelle catégorie d’établissement se trouvent ces lieux?
+
+Avec mes meilleures salutations.</pre>
+            <button class="btn" type="button" data-copie="m1d">Copier le message 4, demander une précision</button>
+          </div>
+        </details>
+        <details><summary>Demande d'un entretien (5 à 10 minutes)</summary>
+          <div class="modele">
+            <pre id="m2">Bonjour Monsieur,
+
+Je vous écris pour savoir si vous auriez un peu de temps pour un court entretien d’environ 5 à 10 minutes.
+
+Notre équipe est actuellement en train de créer un Intranet et nous aimerions savoir dans quelle mesure il serait possible d’avoir une page sur Livee, l’Intranet d’Espace Entreprise.
+
+Nous souhaiterions également vous poser quelques questions concernant les possibilités techniques et les conditions pour mettre cette page en place.
+
+Merci d’avance pour votre disponibilité.
+
+Respectueusement,
+Équipe Culture + SP</pre>
+            <button class="btn" type="button" data-copie="m2">Copier le texte</button>
+          </div>
+        </details>
+        <details><summary>Lancement d'un mandat, clarifier les points avec le client</summary>
+          <div class="modele">
+            <pre id="m3">Objet : Lancement du mandat de création d’un guide ouverture bar/club.
+
+Cher Monsieur,
+
+Dans le cadre du lancement du mandat de la création d’un guide pour l’ouverture d’un bar/club. Nous souhaitons clarifier les points suivants:
+
+1. Faut-il faire un guide uniquement sur le côté administratif et légal, ou sur la procédure complète pour ouvrir un bar ou un club (aspect commercial) ?
+
+2. Avez-vous déjà un guide ou une fiche contenant des informations qui pourraient nous être utiles ?
+
+3. Quelles sont les questions que les futurs exploitants vous posent le plus souvent ?
+
+4. Avez-vous une préférence quant au format souhaité ?
+
+5. Selon votre expérience, quels sont les éléments les plus importants, et lesquels risquons-nous d'oublier ?
+
+Nous vous remercions d'avance pour le temps que vous voudrez bien nous consacrer et nous sommes disponible pour un entretien téléphonique si vous préférez parler de vive voix.
+
+Dans l'attente de votre réponse, nous vous adressons nos meilleures salutations.
+
+Equipe Culture+Sport</pre>
+            <button class="btn" type="button" data-copie="m3">Copier le texte</button>
+          </div>
+        </details>
+        <details><summary>Annonce d'un sondage aux équipes de Spark</summary>
+          <div class="modele">
+            <pre id="m4">Bonjour,
+
+Nous sommes l’équipe Culture + Sport et nous vous informons que nous passerons prochainement auprès des équipes de Spark afin de réaliser un petit sondage.
+
+Merci d’avance pour votre accueil et votre participation.
+
+Meilleures salutations,
+L’équipe Culture + Sport</pre>
+            <button class="btn" type="button" data-copie="m4">Copier le texte</button>
+          </div>
+        </details>
+      </div>
+
+      <h3>Modèles de présentations</h3>
+      <div class="table"><table>
+        <thead><tr><th>Présentation</th><th>À quoi ça sert</th><th>Diapositives</th></tr></thead>
+        <tbody>
+          <tr><td>Espace Entreprise, version Équipe</td><td>Présentation officielle de l'Espace Entreprise et de ses prestations, pour un usage interne</td><td>25</td></tr>
+          <tr><td>Espace Entreprise, version Prospect</td><td>Présentation officielle de l'Espace Entreprise pour les clients potentiels</td><td>30</td></tr>
+          <tr><td>Se préparer aux rendez-vous d'information clients</td><td>Support de formation pour préparer un rendez-vous d'information avec un client</td><td>13</td></tr>
+          <tr><td>D2, mener des entretiens d'information ou de conseil</td><td>Support de formation pour conduire un entretien d'information ou de conseil</td><td>16</td></tr>
+          <tr><td>Projet du PAV</td><td>Exemple de présentation d'un projet réalisée par l'équipe, sert de modèle de structure</td><td>17</td></tr>
+          <tr><td>Subventions culturelles et taxe tourisme à Genève</td><td>Exemple de présentation thématique réalisée par l'équipe</td><td>22</td></tr>
+          <tr><td>Handisport Genève</td><td>Exemple de présentation d'un client / partenaire</td><td>12</td></tr>
+          <tr><td>La vie nocturne des jeunes à Genève</td><td>Exemple de présentation des résultats d'un sondage</td><td>8</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Modèles Google de l'Espace Entreprise</h3>
+      <p>Dans le dossier NOS OUTILS, sous-dossier « Modèle - Google ».</p>
+      <ul>
+        <li>Masque Google Slides EE interne (noir et blanc, 2025-2026)</li>
+        <li>Modèle Google Docs, publication interne paysage (2025-2026)</li>
+        <li>Modèle publication interne portrait</li>
+        <li>Modèle Google Docs, note interne (2025-2026)</li>
+        <li>Modèle Google Sheets EE (2025-2026, version 2.0)</li>
+        <li>Modèle de planning Gantt</li>
+      </ul>
+
+      <h3>Modèle de PV</h3>
+      <p class="vide">Un début de modèle existe (nom du client, personnes présentes, service qui peut intéresser le client). À terminer.</p>
+    </article>
+
+    <article class="bloc" data-etat="ok">
+      <div class="bloc-tete"><h2>Identité visuelle</h2><div class="qui"><span>La même image pour toute l'équipe</span><span class="etat ok">Prêt</span></div></div>
+
+      <h3>Charte graphique de l'équipe</h3>
+      <p>L'esprit en une phrase, <span class="hl">une affiche de soirée scotchée au mur, la nuit</span>. Titres façon affiche en majuscules (Impact, ou Anton sur le web), texte en Arial, fond papier pour lire et fond nuit pour l'ambiance, des chouettes comme mascottes, pas d'emojis. Cet Intranet suit cette charte.</p>
+      <div class="palette">
+        <span><i style="--p:#00aeef"></i>Cyan #00aeef</span>
+        <span><i style="--p:#fbbd51"></i>Jaune #fbbd51</span>
+        <span><i style="--p:#6fbc85"></i>Vert #6fbc85</span>
+        <span><i style="--p:#f28c5c"></i>Terracotta #f28c5c</span>
+        <span><i style="--p:#e2574c"></i>Rouge #e2574c</span>
+        <span><i style="--p:#9b7fd4"></i>Violet #9b7fd4</span>
+        <span><i style="--p:#07090c"></i>Nuit #07090c</span>
+      </div>
+      <p>La charte complète (« Charte_Culture_Sport.md ») et le kit (bannière et script des chouettes) sont dans le dossier Identité visuelle.</p>
+
+      <h3>Signature électronique</h3>
+      <div class="modele" style="padding:0">
+        <pre id="sig">(Votre Nom + Prénom)
+Apprenti.e employé.e de commerce
+
+Bâtiment SPARK
+Ch. du Champ-des-Filles 4/6
+1228 Plan-les-Ouates
+(numéro de téléphone de l'équipe)
+Espace Entreprise
+
+RÉPUBLIQUE ET CANTON DE GENÈVE
+Département de l’instruction publique, de la formation et de la jeunesse (DIP)
+Centre de formation professionnelle à la pratique commerciale (CFPPC)</pre>
+        <button class="btn" type="button" data-copie="sig">Copier le texte</button>
+      </div>
+      <p>Le modèle Word contient aussi la bannière et une version avec pictogrammes. Le lien « Espace Entreprise » de la signature pointe vers <a href="https://espace-entreprise.ch/">espace-entreprise.ch</a>.</p>
+
+      <h3>Aussi dans le dossier</h3>
+      <ul>
+        <li>Logo / bannière Culture + SP (image PNG, 1200 × 200), utilisée dans la signature et sur les documents</li>
+        <li>Trombinoscope atelier Chouettes (page HTML avec les membres de l'équipe)</li>
+      </ul>
+      <h3>Charte de l'Espace Entreprise</h3>
+      <p>Couleurs, polices et règles graphiques officielles, avec les modèles Word et les autres formats. <a href="https://ee.anticiper.ch/charte-graphique/">Charte graphique de l'Espace Entreprise</a></p>
+    </article>
+
+    <article class="bloc" data-etat="wip">
+      <div class="bloc-tete"><h2>Outils numériques</h2><div class="qui"><span class="etat wip">En cours</span></div></div>
+      <div class="table"><table>
+        <thead><tr><th>Outil</th><th>À quoi ça sert</th><th>Où le trouver</th><th>Qui y a accès</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Google Drive</strong></td><td>Stockage et partage des fichiers de l'équipe</td><td><a href="https://drive.google.com/drive/home">drive.google.com</a> (Drive partagé Culture + SP)</td><td>Tous les apprentis + formateur</td></tr>
+          <tr><td><strong>Gmail</strong></td><td>Communication interne et externe (e-mails)</td><td><a href="https://mail.google.com">mail.google.com</a></td><td>Chaque apprenti (compte eduge.ch)</td></tr>
+          <tr><td><strong>Canva</strong></td><td>Création de visuels, affiches, infographies</td><td><a href="https://www.canva.com">canva.com</a></td><td>Tous les apprentis</td></tr>
+          <tr><td><strong>PowerPoint</strong></td><td>Présentations et supports visuels</td><td>Installé sur les postes / Microsoft 365</td><td>Tous les apprentis</td></tr>
+          <tr><td><strong>Google Forms</strong></td><td>Créer des questionnaires et sondages</td><td><a href="https://forms.google.com">forms.google.com</a> (via Google Drive)</td><td>Tous les apprentis</td></tr>
+          <tr><td><strong>Assistants IA</strong> (Claude, ChatGPT)</td><td>Aide à la rédaction, reformulation, idées, vérification du français. Toujours relire et déclarer l'utilisation.</td><td><a href="https://claude.ai">claude.ai</a> / <a href="https://chatgpt.com">chatgpt.com</a></td><td>Tous les apprentis</td></tr>
+          <tr><td><strong>Lovable</strong></td><td>Création de sites et d'applications web avec l'IA (utilisé par un apprenti de l'équipe)</td><td><a href="https://lovable.dev">lovable.dev</a></td><td>Apprenti(s) concerné(s), à préciser</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Outils pour documenter les informations</h3>
+      <ul>
+        <li>Logiciels utilisés pour l'instant, Microsoft Edge, Excel, PowerPoint et Word</li>
+        <li>Planning des tâches, une page (fichier HTML dans le dossier NOS OUTILS) qui sert à planifier les tâches à faire</li>
+      </ul>
+      <p class="vide">Le lien vers le planning des tâches pointe encore vers un ordinateur personnel. Il faut un lien vers le fichier du Drive.</p>
+    </article>
+
+    <article class="bloc" data-etat="todo">
+      <div class="bloc-tete"><h2>Procédures et documents internes</h2><div class="qui"><span>Sans responsable</span><span class="etat todo">À définir</span></div></div>
+      <ul><li>Procédures de travail</li><li>Guides / tutoriels</li><li>Documents internes utiles</li></ul>
+      <p class="vide">Aucune procédure écrite pour le moment. L'équipe est nouvelle, cette partie sera complétée dès qu'une procédure est rédigée.</p>
+    </article>
+
+  </div></main>
+</section>
+
+<script src="chouettes.js"></script>
+<script>
+(function () {
+  document.documentElement.classList.add("js");
+  var vues = Array.prototype.slice.call(document.querySelectorAll(".vue"));
+  var LABEL = { ok: "Prêt", wip: "En cours", todo: "À définir" };
+  var COUL = ["c1", "c2", "c3", "c4", "c5"];
+
+  // Accueil : cartes et totaux calculés à partir des sous-rubriques de la page
+  var tot = { ok: 0, wip: 0, todo: 0 }, cartes = "";
+  vues.forEach(function (v, i) {
+    if (!v.dataset.titre) return;
+    var blocs = v.querySelectorAll(".bloc"), k = { ok: 0, wip: 0, todo: 0 }, lignes = "", jauge = "";
+    Array.prototype.forEach.call(blocs, function (b) {
+      var e = b.dataset.etat; k[e]++; tot[e]++;
+      lignes += "<li><span>" + b.querySelector("h2").textContent + '</span><span class="etat ' + e + '">' + LABEL[e] + "</span></li>";
+    });
+    ["ok", "wip", "todo"].forEach(function (e) { for (var n = 0; n < k[e]; n++) jauge += '<i class="' + e + '"></i>'; });
+    cartes += '<a class="rub ' + COUL[(i - 1) % 5] + '" href="#' + v.dataset.vue + '"><h3>' + i + ". " + v.dataset.titre + "</h3>" +
+      '<div class="jauge" role="img" aria-label="' + k.ok + " prêtes sur " + blocs.length + '">' + jauge + "</div>" +
+      '<span class="compte">' + k.ok + " sur " + blocs.length + " prêtes</span><ul>" + lignes + "</ul></a>";
+  });
+  document.getElementById("rubriques").innerHTML = cartes;
+  document.getElementById("totaux").innerHTML =
+    '<span class="etat ok">' + tot.ok + ' prêtes</span><span class="etat wip">' + tot.wip + ' en cours</span><span class="etat todo">' + tot.todo + " à définir</span>";
+
+  // Chouettes et étoiles de la charte
+  if (window.paintOwls) paintOwls();
+  if (window.starSky) Array.prototype.forEach.call(document.querySelectorAll(".ciel"), function (c) { starSky(c, 60); });
+
+  // Boutons Copier
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-copie]");
+    if (!b) return;
+    var texte = document.getElementById(b.dataset.copie).textContent, avant = b.textContent;
+    function fini(ok) { b.textContent = ok ? "Copié" : "Sélectionne le texte et copie-le à la main"; setTimeout(function () { b.textContent = avant; }, 2200); }
+    try { navigator.clipboard.writeText(texte).then(function () { fini(true); }, function () { fini(false); }); }
+    catch (e) { fini(false); }
+  });
+
+  // Une vue à la fois, selon l'adresse
+  function afficher() {
+    var id = (location.hash || "#accueil").slice(1);
+    if (!vues.some(function (v) { return v.dataset.vue === id; })) id = "accueil";
+    vues.forEach(function (v) { v.classList.toggle("active", v.dataset.vue === id); });
+    Array.prototype.forEach.call(document.querySelectorAll("#nav a"), function (a) {
+      if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", afficher);
+  afficher();
+})();
+</script>
+</body>
+</html>
